@@ -1,48 +1,44 @@
-import { createClient } from '@/utils/supabase/server'
-import { notFound } from 'next/navigation'
-import { ServiceList } from './service-list'
+import Link from 'next/link'
 
-// ATENÇÃO: A linha abaixo é OBRIGATÓRIA. Tem que ter "export default".
-export default async function BookingPage({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params
-  const supabase = await createClient()
-
-  // 1. Buscar a barbearia
-  const { data: tenant } = await supabase
-    .from('tenants')
-    .select('*')
-    .eq('slug', slug)
-    .single()
-
-  if (!tenant) return notFound()
-
-  // 2. Buscar os serviços
-  const { data: services } = await supabase
-    .from('services')
-    .select('*')
-    .eq('tenant_id', tenant.id)
-    .order('price', { ascending: true })
-
-  const brandColor = tenant.brand_color || '#000000'
-
+export default function Home() {
   return (
-    <div className="min-h-screen bg-gray-50 font-sans text-slate-900">
-      <header style={{ backgroundColor: brandColor }} className="text-white py-12 px-4 shadow-lg">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="mx-auto w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mb-4 backdrop-blur-sm">
-             <span className="text-3xl">✂️</span>
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight">{tenant.name}</h1>
-          <p className="mt-2 text-white/80">Agende seu horário online</p>
+    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-black flex flex-col items-center justify-center text-white p-4">
+      <div className="max-w-2xl text-center space-y-8">
+        
+        <div className="inline-block p-4 rounded-full bg-white/10 backdrop-blur-lg mb-4 animate-bounce">
+          <span className="text-4xl">🚀</span>
         </div>
-      </header>
+        
+        <h1 className="text-5xl font-extrabold tracking-tight sm:text-7xl bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-400">
+          SaaS Barbearia
+        </h1>
+        
+        <p className="text-xl text-gray-300 max-w-lg mx-auto">
+          O sistema de agendamento mais simples e rápido para o seu negócio.
+          Controle sua agenda e receba pagamentos online.
+        </p>
 
-      <main className="max-w-3xl mx-auto px-4 py-8 -mt-8">
-        {/* Aqui chamamos o componente Cliente que tem os botões */}
-        <ServiceList services={services} tenantId={tenant.id} brandColor={brandColor} />
-      </main>
+        <div className="flex flex-col sm:flex-row gap-4 justify-center mt-8">
+          <Link 
+            href="/login" 
+            className="px-8 py-4 bg-white text-indigo-900 font-bold rounded-xl hover:bg-gray-100 transition-transform hover:scale-105 shadow-xl"
+          >
+            Acessar Sistema
+          </Link>
+          
+          <Link 
+            href="/book/barbearia-teste" 
+            className="px-8 py-4 bg-transparent border border-white/30 text-white font-semibold rounded-xl hover:bg-white/10 transition-all"
+          >
+            Ver Exemplo Público
+          </Link>
+        </div>
+
+      </div>
       
-      <footer className="text-center py-8 text-gray-400 text-sm">Feito com ❤️ pela Plataforma SaaS</footer>
+      <footer className="absolute bottom-8 text-gray-500 text-sm">
+        Criado com Next.js + Supabase
+      </footer>
     </div>
   )
 }
